@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wheel of Life Dashboard</title>
+    <style>
+        :root {
+            --color-teal-500: #217f8d;
+            --color-teal-600: #1d745f;
+            --color-cream-50: #fcfcf9;
+            --color-gray-200: #f5f5f5;
+            --color-text: #134252;
+            --color-text-secondary: #627c71;
+            --color-border: rgba(94, 82, 64, 0.2);
+            --color-focus-ring: rgba(33, 128, 141, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 14px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            color: var(--color-text);
+            background: var(--color-cream-50);
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background: var(--color-cream-50);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin: 0 0 10px 0;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--color-text-secondary);
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid var(--color-border);
+        }
+
+        .input-section h2 {
+            margin: 0 0 20px 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .categories-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 600px) {
+            .categories-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .category-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .category-label {
+            font-weight: 500;
+            font-size: 13px;
+            color: var(--color-text);
+        }
+
+        .level-buttons {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 4px;
+        }
+
+        .level-btn {
+            padding: 8px 0;
+            border: 1px solid var(--color-border);
+            background: var(--color-gray-200);
+            color: var(--color-text);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 200ms ease;
+        }
+
+        .level-btn:hover {
+            background: var(--color-border);
+        }
+
+        .level-btn.active {
+            background: var(--color-teal-500);
+            color: white;
+            border-color: var(--color-teal-600);
+        }
+
+        .level-btn:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px var(--color-focus-ring);
+        }
+
+        .score-display {
+            display: inline-block;
+            background: var(--color-teal-500);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .visualization-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .canvas-wrapper {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--color-border);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #wheelCanvas {
+            display: block;
+            width: 100%;
+            max-width: 450px;
+            height: auto;
+            border-radius: 8px;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 12px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 200ms ease;
+        }
+
+        .btn-primary {
+            background: var(--color-teal-500);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--color-teal-600);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px var(--color-focus-ring);
+        }
+
+        .btn-secondary {
+            background: var(--color-gray-200);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(94, 82, 64, 0.1);
+        }
+
+        .btn-secondary:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px var(--color-focus-ring);
+        }
+
+        .stats-box {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid var(--color-border);
+            text-align: center;
+        }
+
+        .stats-label {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .stats-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--color-teal-500);
+        }
+
+        .instructions {
+            background: rgba(33, 128, 141, 0.05);
+            border-left: 3px solid var(--color-teal-500);
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .instructions strong {
+            color: var(--color-text);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-cream-50: #1f2121;
+                --color-gray-200: #2a2a2a;
+                --color-text: #e8e8e8;
+                --color-text-secondary: #a8a8a8;
+                --color-border: rgba(167, 169, 169, 0.3);
+            }
+
+            body {
+                background: #0d0d0d;
+            }
+
+            .input-section,
+            .canvas-wrapper,
+            .stats-box {
+                background: #1f2121;
+                border-color: var(--color-border);
+            }
+
+            .level-btn {
+                background: #2a2a2a;
+                color: var(--color-text);
+                border-color: var(--color-border);
+            }
+
+            .level-btn:hover {
+                background: #333;
+            }
+
+            .btn-secondary {
+                background: #2a2a2a;
+                color: var(--color-text);
+            }
+
+            .btn-secondary:hover {
+                background: #333;
+            }
+
+            .instructions {
+                background: rgba(50, 184, 198, 0.1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Wheel of Life Assessment</h1>
+        <p class="subtitle">Rate your satisfaction in each life area (1-10), then connect the dots to see your wheel shape</p>
+
+        <div class="main-layout">
+            <!-- Input Section -->
+            <div class="input-section">
+                <div class="instructions">
+                    <strong>Instructions:</strong> Please rate your level of satisfaction with each of the life domain using the scale below each domain. A score of 1 indicates that you are not satisfied at all, and a score of 10 means you are highly satisfied.
+                </div>
+
+                <div class="categories-grid" id="categoriesContainer"></div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="drawWheel()">Draw Wheel</button>
+                    <button class="btn btn-secondary" onclick="resetAll()">Reset All</button>
+                </div>
+            </div>
+
+            <!-- Visualization Section -->
+            <div class="visualization-section">
+                <div class="canvas-wrapper">
+                    <canvas id="wheelCanvas" width="450" height="450"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Wheel of Life Categories (8 categories)
+        const categories = [
+            { id: 'health', label: 'Physical Health', color: '#e74c3c' },
+            { id: 'career', label: 'Study / Career', color: '#3498db' },
+            { id: 'family', label: 'Family', color: '#2ecc71' },
+            { id: 'friends', label: 'Friends / Social Life', color: '#1abc9c' },
+            { id: 'romance', label: 'Intimate Relationship', color: '#9b59b6' },
+            { id: 'finances', label: 'Finances', color: '#f39c12' },
+            { id: 'growth', label: 'Personal Growth', color: '#16a085' },
+            { id: 'leisure', label: 'Fun / Leisure', color: '#e67e22' }
+        ];
+
+        const scores = {};
+
+        // Initialize categories
+        function initializeCategories() {
+            const container = document.getElementById('categoriesContainer');
+            categories.forEach(cat => {
+                scores[cat.id] = 0;
+                const group = document.createElement('div');
+                group.className = 'category-group';
+
+                let labelHtml = `<div class="category-label">${cat.label}`;
+                labelHtml += `<span class="score-display" id="score-${cat.id}">-</span></div>`;
+
+                const levelButtonsDiv = document.createElement('div');
+                levelButtonsDiv.className = 'level-buttons';
+
+                for (let i = 1; i <= 10; i++) {
+                    const btn = document.createElement('button');
+                    btn.className = 'level-btn';
+                    btn.textContent = i;
+                    btn.onclick = () => setScore(cat.id, i);
+                    levelButtonsDiv.appendChild(btn);
+                }
+
+                group.innerHTML = labelHtml;
+                group.appendChild(levelButtonsDiv);
+                container.appendChild(group);
+            });
+        }
+
+        function setScore(categoryId, value) {
+            scores[categoryId] = value;
+            document.getElementById(`score-${categoryId}`).textContent = value;
+
+            // Update button states
+            const categoryIndex = categories.findIndex(c => c.id === categoryId);
+            const category = document.querySelectorAll('.category-group')[categoryIndex];
+            const buttons = category.querySelectorAll('.level-btn');
+            buttons.forEach((btn, idx) => {
+                btn.classList.toggle('active', idx + 1 === value);
+            });
+        }
+
+        function drawWheel() {
+            const canvas = document.getElementById('wheelCanvas');
+            const ctx = canvas.getContext('2d');
+
+            // Check if all scores are filled
+            if (Object.values(scores).some(v => v === 0)) {
+                alert('Please rate all categories before drawing the wheel');
+                return;
+            }
+
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const maxRadius = 150;
+            const numCategories = categories.length;
+
+            // Draw background circles (reference grid)
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.lineWidth = 1;
+            for (let i = 1; i <= 10; i++) {
+                const radius = (i / 10) * maxRadius;
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // Draw scale labels
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+            ctx.font = '11px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            for (let i = 2; i <= 10; i += 2) {
+                const radius = (i / 10) * maxRadius;
+                ctx.fillText(i, centerX + 5, centerY - radius - 5);
+            }
+
+            // Draw category axes and labels
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.2)';
+            ctx.lineWidth = 1;
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+            ctx.font = 'bold 12px sans-serif';
+            ctx.textAlign = 'center';
+
+            const points = [];
+            for (let i = 0; i < numCategories; i++) {
+                const angle = (i / numCategories) * Math.PI * 2 - Math.PI / 2;
+                const labelRadius = maxRadius + 28;
+
+                // Draw axis
+                const axisEndX = centerX + Math.cos(angle) * maxRadius;
+                const axisEndY = centerY + Math.sin(angle) * maxRadius;
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(axisEndX, axisEndY);
+                ctx.stroke();
+
+                // Draw category label
+                const labelX = centerX + Math.cos(angle) * labelRadius;
+                const labelY = centerY + Math.sin(angle) * labelRadius;
+                const label = categories[i].label;
+                ctx.fillText(label, labelX, labelY);
+
+                // Calculate point position based on score
+                const score = scores[categories[i].id];
+                const radius = (score / 10) * maxRadius;
+                const x = centerX + Math.cos(angle) * radius;
+                const y = centerY + Math.sin(angle) * radius;
+                points.push({ x, y, angle, score });
+            }
+
+            // Draw data polygon
+            ctx.strokeStyle = '#217f8d';
+            ctx.fillStyle = 'rgba(33, 127, 141, 0.2)';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(points[0].x, points[0].y);
+            for (let i = 1; i < points.length; i++) {
+                ctx.lineTo(points[i].x, points[i].y);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Draw points (dots)
+            points.forEach((point, i) => {
+                ctx.fillStyle = '#217f8d';
+                ctx.beginPath();
+                ctx.arc(point.x, point.y, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Draw point outline
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            });
+        }
+
+        function resetAll() {
+            categories.forEach(cat => {
+                scores[cat.id] = 0;
+                document.getElementById(`score-${cat.id}`).textContent = '-';
+            });
+
+            document.querySelectorAll('.level-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            const canvas = document.getElementById('wheelCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', initializeCategories);
+    </script>
+</body>
+</html>
